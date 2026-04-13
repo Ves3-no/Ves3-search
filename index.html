@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    
+</head>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Anonymous+Pro:ital,wght@0,400;0,700;1,400;1,700&family=Knewave&family=Special+Gothic+Expanded+One&display=swap');
+    #bedrifter{
+        display: flex;
+        flex-wrap: wrap;
+        flex-direction: row;
+        gap: 3rem;
+        justify-content: center;
+        padding: 2rem;
+        scroll-behavior: smooth;
+    }
+    .bedrift-card{
+        width: 20rem;
+        background-color: rgb(25, 25, 25);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        transition: all 0.9s ease-in-out;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+    }
+    .facebook_nettsted{
+        border: 2px solid transparent;
+        background-color: transparent;
+        color: white;
+        box-shadow: 2px 2px 1px white;
+        border-radius: 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease-in-out;
+        cursor: pointer;
+        text-decoration: none;
+        padding: 0.4rem;
+    }
+    .facebook_nettsted:hover{
+        border: 2px solid white;
+    }
+    #search-side{
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      width: 100%;
+      justify-content: center;
+    }
+    h3{
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+      text-align: center;
+      font-size: 2rem;
+      font-family: "Anonymous Pro", monospace;
+      font-weight: 900;
+      font-style: normal;
+    }
+    html{
+      font-family: "Anonymous Pro", monospace;
+    }
+    button.active{
+      background-color: brown;
+      color: white;
+    }
+    #search_input{
+      padding: 0.4rem;
+      border-radius: 0.8rem;
+      width: 20rem;
+      border: 1px solid black;
+      transition: 0.2s ease-in-out;
+    }
+    #search_input:focus{
+      border-color: brown;
+      outline: brown 2px solid ;
+    }
+    #search{
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 1.2rem;
+    }
+    .endretype{
+      padding: 0.3rem;
+      border-radius: 1rem;
+      border: none;
+      transition: all 0.4s ease-in-out;
+      cursor: pointer;
+      background-color: white;
+      border: black 1px solid;
+    }
+    .endretype:hover{
+      background-color: brown;
+      box-shadow: 1px 1px 20px black;
+    }
+    .endretype.active:hover{
+      box-shadow: 1px 1px 20px black;
+    }
+    a{
+      color: brown;
+      transition: color 0.4s ease-in-out;
+    }
+    a:hover{
+      color: white;
+    }
+</style>
+<body>
+  <h3>Medlemsbedrifter</h3>
+    <div id="search-side">
+      <label for="sort">Sorter:</label>
+        <select name="sort" id="sort" value="a" onchange="sortusers()" >
+            <option value="a">A-Å</option>
+            <option value="b">Å-A</option>
+        </select>
+        <label for="type">lærefag:</label>
+        <div id="type">
+          <button onclick="endretype(`yrkessjåfør`), search()" id="Yrkessjåfør_knapp" class="endretype">Yrkessjåfør</button>
+          <button onclick="endretype(`logistikk`), search()" id="logistikk_knapp" class="endretype">Logistikk</button>
+        </div>
+    </div>
+    <div id="search">
+      <input type="search" id="search_input" onchange="search()" onkeyup="search()" placeholder="Søk på en av våre medlemsbedrifter"> 
+    </div>
+    <div id="bedrifter">
+            
+    </div>
+</body>
+<script>
+const bedrifter = {
+  "Agro Transport AS": { 
+    navn: "Agro Transport AS", 
+    kontaktperson: "Cicilie Haver", 
+    telefon: "936 96 206", 
+    mail: "cecilie@agrotransport.no", 
+    nettsted: null, 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Apeland Graving og Transport AS": { 
+    navn: "Apeland Graving og Transport AS", 
+    kontaktperson: "Christoffer Eikemo Apeland", 
+    telefon: null, 
+    mail: "post@apelandmaskin.no", 
+    nettsted: null, 
+    facebook: "https://www.facebook.com/apelandmaskin/?locale=nb_NO",
+    type: "yrkessjåfør" 
+  },
+  "AS Forskaling": { 
+    navn: "AS Forskaling", 
+    kontaktperson: "Alf Jostein Årtun", 
+    telefon: "901 89 230", 
+    mail: "post@asforskaling.no", 
+    nettsted: "https://www.asforskaling.no", 
+    facebook: "http://facebook.com/asforskaling/?locale=nb_NO",
+    type: "yrkessjåfør"
+  },
+  "Brødr. Kråkevik AS": { 
+    navn: "Brødr. Kråkevik AS", 
+    kontaktperson: "Marianne Sørdal", 
+    telefon: "918 60 544", 
+    mail: "post@kraakevik.no", 
+    nettsted: "https://www.kraakevik.no", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Bøviks Transport AS": { 
+    navn: "Bøviks Transport AS", 
+    kontaktperson: "Jan Ove Nielsen Bringedal", 
+    telefon: "91 87 35 04", 
+    mail: "post@boviks.no", 
+    nettsted: "https://boviks.no", 
+    facebook: "https://www.facebook.com/bovikstransportas/?locale=nb_NO",
+    type: "logistikk og yrkessjåfør"
+  },
+  "Crane Norway Vest AS": { 
+    navn: "Crane Norway Vest AS", 
+    kontaktperson: "Sigbjørn Saltveit", 
+    telefon: "51444100", 
+    mail: "post.vest@cranenorway.com", 
+    nettsted: "https://cranenorway.com", 
+    facebook: "https://www.facebook.com/cranenorwayas#",
+    type: "yrkessjåfør"
+  },
+  "Ernst Hansen Transport AS": { 
+    navn: "Ernst Hansen Transport AS", 
+    kontaktperson: "Ernst Hansen", 
+    telefon: "91191612", 
+    mail: "e.hansen.transport@haugnett.no", 
+    nettsted: null, 
+    facebook: null,
+    type: null 
+  },
+  "Etne Containerservice AS": { 
+    navn: "Etne Containerservice AS", 
+    kontaktperson: "Svein Magne Hardeland", 
+    telefon: "99157595", 
+    mail: "transport@etne-container.no", 
+    nettsted: "https://bestillcontainer.no", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "FATLAND ØLEN AS": { 
+    navn: "FATLAND ØLEN AS", 
+    kontaktperson: null, 
+    telefon: "48 84 99 95", 
+    mail: null, 
+    nettsted: "https://www.fatland.no", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Fjossystemer Vest AS": { 
+    navn: "Fjossystemer Vest AS", 
+    kontaktperson: "Kjetil Pollestad", 
+    telefon: "02634", 
+    mail: "vest@fjossystemer.no", 
+    nettsted: "https://www.fjossystemer.no", 
+    facebook: null,
+    type: null 
+  },
+  "Fredrik & Louisa Logistics": { 
+    navn: "Fredrik & Louisa Logistics", 
+    kontaktperson: "Tore Bratthammer", 
+    telefon: "98256486", 
+    mail: "tore@flp.no", 
+    nettsted: "https://fredrikoglouisa.no/kontakt/", 
+    facebook: null,
+    type: "logistikk"
+  },
+  "Haugaland Bilberging AS": { 
+    navn: "Haugaland Bilberging AS", 
+    kontaktperson: "Georg Hillestad", 
+    telefon: "93447788", 
+    mail: "georg@haugalandbilberging.no", 
+    nettsted: "https://haugalandbilberging.no/", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Jakobsen Transport AS": { 
+    navn: "Jakobsen Transport AS", 
+    kontaktperson: "Gunnar Østerhus", 
+    telefon: "41680267", 
+    mail: "gunnar@jakobsen-transport.no", 
+    nettsted: "https://www.jakobsen-transport.no/", 
+    facebook: null,
+    type: "logistikk og yrkessjåfør"
+  },
+  "Kjell Ove Osnes AS": { 
+    navn: "Kjell Ove Osnes AS", 
+    kontaktperson: "Kjell Ove Osnes", 
+    telefon: "94178510", 
+    mail: "kosne@norbetong.no", 
+    nettsted: null, 
+    facebook: null,
+    type: null 
+  },
+  "Miljøservice Vest AS": { 
+    navn: "Miljøservice Vest AS", 
+    kontaktperson: "Ove Knutsen", 
+    telefon: "93082786", 
+    mail: "ove.knutsen@miljoservicevest.no", 
+    nettsted: null, 
+    facebook: null,
+    type: "yrkessjåfør" 
+  },
+  "Nor-Log AS": {
+    navn: "Nor-Log AS",
+    kontaktperson: "Roald Pedersen",
+    telefon: "95291249",
+    mail: "aksdal@nor-log.no",
+    nettsted: "https://nor-log.no/",
+    facebook: null,
+    type: "logistikk og yrkessjåfør"
+  },
+  "Norwegian Offshore Rental AS": {
+    navn: "Norwegian Offshore Rental AS",
+    kontaktperson: "Ane Dunkley Iversen",
+    telefon: "97433814",
+    mail: "ane.iversen@offshorerental.no",
+    nettsted: "https://offshorerental.no/",
+    facebook: null,
+    type: "logistikk og yrkessjåfør"
+  },
+  "O. Hansen og Sønner AS": { 
+    navn: "O. Hansen og Sønner AS", 
+    kontaktperson: "Tore Lilleås", 
+    telefon: "90139185", 
+    mail: "tore@o-hansen.no", 
+    nettsted: "https://o-hansen.no/", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Permanor AS": {
+    navn: "Permanor AS",
+    kontaktperson: "Hege Skogland Mokleiv",
+    telefon: "90886881",
+    mail: "hege@permanor.no",
+    nettsted: null,
+    facebook: "https://www.facebook.com/permanor/",
+    type: "logistikk"
+  },
+  "Posten Norge AS Haugesund Terminal": {
+    navn: "Posten Norge AS Haugesund Terminal",
+    kontaktperson: "Kristoffer Bjerkvik Lohiniva",
+    telefon: null,
+    mail: "kristoffer.lohiniva.bjerkvik@posten.no",
+    nettsted: "https://www.posten.no/",
+    facebook: null,
+    type: "logistikk og yrkessjåfør"
+  },
+  "Rogaland Gjenvinning AS": { 
+    navn: "Rogaland Gjenvinning AS", 
+    kontaktperson: "Trond Amdal", 
+    telefon: "95841043", 
+    mail: "trond@rogjen.no", 
+    nettsted: "https://www.rogjen.no/", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "SEA-CARGO AS": {
+    navn: "SEA-CARGO AS",
+    kontaktperson: null,
+    telefon: "40613754",
+    mail: "trond.dahle@seacargo.no",
+    nettsted: "https://sea-cargo.no/",
+    facebook: null,
+    type: "logistikk"
+  },
+  "Sigurd M. Søvik AS": { 
+    navn: "Sigurd M. Søvik AS", 
+    kontaktperson: "Sigurd Malvin Søvik", 
+    telefon: "90056616", 
+    mail: "sigurd.sovik@hotmail.com", 
+    nettsted: null, 
+    facebook: "https://www.facebook.com/p/Sigurd-m-s%C3%B8vik-graving-sprenging-transport-100063446786260/",
+    type: "logistikk og yrkessjåfør"
+  },
+  "Skånevikstrand AS": { 
+    navn: "Skånevikstrand AS", 
+    kontaktperson: "Arvid Skoge", 
+    telefon: "91533282", 
+    mail: "arvid.skoge@skaanevikstrand.no", 
+    nettsted: "https://www.facebook.com/Skaanevikstrand/", 
+    facebook: null,
+    type: "yrkessjåfør" 
+  },
+  "Skude Transport & Spedisjon AS": { 
+    navn: "Skude Transport & Spedisjon AS", 
+    kontaktperson: "Jan Årstein Gjertveit Haakull", 
+    telefon: "52856666", 
+    mail: "jan@skude.no", 
+    nettsted: "https://www.skude.no", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Suldal Renovasjon AS": { 
+    navn: "Suldal Renovasjon AS", 
+    kontaktperson: "Bengt Erfjord", 
+    telefon: null, 
+    mail: "bengt.erfjord@suldalrenovasjon.no", 
+    nettsted: "http://suldalrenovasjon.no/", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Tallak Tveit Transport AS": { 
+    navn: "Tallak Tveit Transport AS", 
+    kontaktperson: null, 
+    telefon: "90653925", 
+    mail: null, 
+    nettsted: null, 
+    facebook: "https://www.facebook.com/p/Tallak-Tveit-Transport-As-100044975876921/",
+    type: "yrkessjåfør"
+  },
+  "Taraldsøy Transport ANS": { 
+    navn: "Taraldsøy Transport ANS", 
+    kontaktperson: "Petter Taraldsøy", 
+    telefon: "91520046", 
+    mail: "post@taraldsoytransport.no", 
+    nettsted: null, 
+    facebook: "https://www.facebook.com/Taraldsoy.Transport.ANS/?locale=nb_NO",
+    type: "yrkessjåfør"
+  },
+  "Thor Bjørn Østerhus Transport": { 
+    navn: "Thor Bjørn Østerhus Transport", 
+    kontaktperson: "Thor Bjørn Østerhus", 
+    telefon: "97506933", 
+    mail: "tbosterhus.transport@outlook.com", 
+    nettsted: null, 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Thord Paulsen AS": { 
+    navn: "Thord Paulsen AS", 
+    kontaktperson: "Kathrine Tveit", 
+    telefon: "41467979", 
+    mail: "kathrine@thordpaulsen.no", 
+    nettsted: "https://thordpaulsen.no/", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Thore Knutsen Maskin og Transport AS": { 
+    navn: "Thore Knutsen Maskin og Transport AS", 
+    kontaktperson: "Thore Førre Knutsen", 
+    telefon: "95743886", 
+    mail: "tf.knutsen@yahoo.no", 
+    nettsted: "https://www.thoreknutsenmaskinogtransport.no/", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Thune Biltransport AS": { 
+    navn: "Thune Biltransport AS", 
+    kontaktperson: "Rolf Gunnar Thune", 
+    telefon: "91342446", 
+    mail: "rolf@thunebil.no", 
+    nettsted: "https://thunebil.no/", 
+    facebook: null,
+    type: null 
+  },
+  "Tide Buss AS AVD. Ryfylke Nord": { 
+    navn: "Tide Buss AS AVD. Ryfylke Nord", 
+    kontaktperson: "Stig Louis Myklevold", 
+    telefon: null, 
+    mail: "stig.myklevold@tide.no", 
+    nettsted: "https://www.tide.no/", 
+    facebook: null,
+    type: null 
+  },
+  "TNR Spedisjon AS": { 
+    navn: "TNR Spedisjon AS", 
+    kontaktperson: "Tor Klungtveit", 
+    telefon: "52700500", 
+    mail: "tor@tnr.no", 
+    nettsted: "https://www.tnrspedisjon.no/", 
+    facebook: null,
+    type: "logistikk og yrkessjåfør"
+  },
+  "Toth Transport AS": { 
+    navn: "Toth Transport AS", 
+    kontaktperson: "Even Toth", 
+    telefon: "91553744", 
+    mail: "even@toth.as", 
+    nettsted: "http://www.toth.as/", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Totland Transport AS": { 
+    navn: "Totland Transport AS", 
+    kontaktperson: "Yngve Totland", 
+    telefon: "41460000", 
+    mail: "post@totlandtransport.no", 
+    nettsted: "https://www.totlandtransport.no/", 
+    facebook: null,
+    type: null 
+  },
+  "Vassbakk & Stol AS": { 
+    navn: "Vassbakk & Stol AS", 
+    kontaktperson: "Leif Arne Simonsen", 
+    telefon: "95887771", 
+    mail: "leifarne.simonsen@vassbakk.no", 
+    nettsted: "https://vassbakk.no/", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Vest Stål og Fasade AS": { 
+    navn: "Vest Stål og Fasade AS", 
+    kontaktperson: null, 
+    telefon: "95444213", 
+    mail: "toreandre@veststal.no", 
+    nettsted: "https://veststal.no/", 
+    facebook: null,
+    type: null 
+  },
+  "VY Buss AS avdeling Haugalandet": { 
+    navn: "VY Buss AS avdeling Haugalandet", 
+    kontaktperson: "Tina Madeleine Daljord Halvorsrød", 
+    telefon: "91728025", 
+    mail: "britt-lillian.lid@vy.no", 
+    nettsted: "vybuss.no", 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "XL-Bygg Berge sag AS": { 
+    navn: "XL-Bygg Berge sag AS", 
+    kontaktperson: null, 
+    telefon: "98229374", 
+    mail: "tores@bergesag.no", 
+    nettsted: "https://www.xl-bygg.no/butikker/xl-bygg-berge-sag-avd-haugesund", 
+    facebook: null,
+    type: null 
+  },
+  "XO Transport AS": { 
+    navn: "XO Transport AS", 
+    kontaktperson: "Arvid Gjerde", 
+    telefon: null, 
+    mail: "arvid.gjerde@lyse.net", 
+    nettsted: null, 
+    facebook: null,
+    type: "yrkessjåfør"
+  },
+  "Sakarias Nesheim Transport": { 
+    navn: "Sakarias Nesheim Transport", 
+    kontaktperson: "Georg Djuvik", 
+    telefon: "97568252", 
+    mail: "post@ska-nesheim.no", 
+    nettsted: null, 
+    facebook: "https://www.facebook.com/sakariasnesheimas/?locale=nb_NO",
+    type: "yrkessjåfør"
+  }
+};
+let lærefag = ""
+    function sortusers(){
+      let list = []
+      const sort = document.getElementById("sort").value
+      for (const key in bedrifter) {
+      const bedrift = bedrifter[key]
+      list.push(bedrift.navn)
+      }
+      list.sort()
+      if(sort == "b")(
+          list.reverse()
+      ) 
+      console.log(list)
+      loadcards(list)
+    }
+    function sort(){
+      const order = document.getElementById("sort").value
+      let keys = Object.keys(bedrifter)
+      keys.sort()
+      if(order === "b") {keys.reverse()}
+      return keys
+}
+    sortusers()
+    function load(item){
+        Object.keys(bedrifter).forEach(key => {
+            let bedrift = bedrifter[key]
+            build(bedrift)
+        })   
+    }
+    function build(bedrift){
+        const bedriftdiv = document.createElement("div")
+        bedriftdiv.classList.add("bedrift-card")
+        bedriftdiv.id = bedrift.navn
+        const holder = document.getElementById("bedrifter")
+        bedriftdiv.innerHTML += `
+            <h1 id="navn">${bedrift.navn}</h1>
+        `
+
+        if(bedrift.kontaktperson){
+            bedriftdiv.innerHTML += `
+                <p id="kontaktperson">Kontaktperson: <strong>${bedrift.kontaktperson}</strong></p>
+            `
+        }
+        if(bedrift.telefon){
+            bedriftdiv.innerHTML += `
+                <p id="telefon">Telefon: <strong>${bedrift.telefon}</strong></p>
+            `
+        }
+        if(bedrift.mail){
+            bedriftdiv.innerHTML += `
+                <a href="mailto:${bedrift.mail}" id="mail">Mail: <strong>${bedrift.mail}</strong></a>
+            `
+        }
+        if(bedrift.type){
+            bedriftdiv.innerHTML += `
+                <p id="type">Lærefag: <strong>${bedrift.type}</strong></p>
+            `
+        }
+        if(bedrift.nettsted || bedrift.facebook){
+            if(bedrift.nettsted){
+                bedriftdiv.innerHTML += `
+                    <a href="${bedrift.nettsted}" class="facebook_nettsted">Gå til nettsted</a>
+                `
+            } else{
+                bedriftdiv.innerHTML += `
+                    <a href="${bedrift.facebook}" class="facebook_nettsted">Gå til facebook</a>
+                `
+            }
+        }
+        console.log(bedriftdiv)
+        holder.appendChild(bedriftdiv)
+        
+        }
+
+
+    function search(){
+        const user_search = document.getElementById("search_input").value.toLowerCase()
+        const cards = document.getElementsByClassName("bedrift-card")
+        const keys = sort()
+        for(let i = 0; i < keys.length; i++){
+           let bedrift = bedrifter[keys[i]]
+           console.log(bedrift)
+           let show = 0
+           if(bedrift.navn.toLowerCase().includes(user_search)){
+              show++
+           }
+           if(lærefag !== ""){
+            if(bedrift.type !== null){
+              if(bedrift.type.includes(lærefag)){
+                show++
+              }}
+           } else{
+            show++
+           }
+           console.log(show)
+           if(show == 2){
+              cards[i].style.display = "flex"
+           } else{
+              cards[i].style.display = "none"
+           }
+        }
+    }
+console.log("start")
+function loadcards(list){
+    const holder = document.getElementById("bedrifter")
+    holder.innerHTML = ""
+    console.log("ja")
+    const keys = Object.keys(bedrifter)
+    console.log(keys.length)
+    for (const key in list) {
+      const navn = list[key]
+      console.log(list)
+      for( let i = 0; i < keys.length; i++){
+          bedrift = bedrifter[keys[i]]
+          console.log(bedrift)
+          console.log(i)
+          if(navn === bedrift.navn){
+              bedrift = bedrifter[keys[i]]
+              build(bedrift)
+              console.log(bedrift)
+              break;
+          }
+
+      }
+  }
+  }
+  let knapp_yrkessjåfør = 0
+  let knapp_logistikk = 0
+  function endretype(type){
+    console.log(type)
+    if(type == `logistikk`){
+      if(knapp_logistikk == 0){
+        if(lærefag == `yrkessjåfør`){
+          lærefag = `logistikk og yrkessjåfør`
+        } else if(lærefag == ""){
+          lærefag = `logistikk`
+        }
+          document.getElementById("logistikk_knapp").classList.add("active")
+          knapp_logistikk = 1
+      } else if(knapp_logistikk == 1){
+        if(lærefag == `logistikk og yrkessjåfør`){
+          lærefag = `yrkessjåfør`
+        } else if(lærefag == `logistikk`){
+          lærefag = ""
+        }
+          document.getElementById("logistikk_knapp").classList.remove("active")
+          knapp_logistikk = 0
+      }
+    } else if(type == `yrkessjåfør`){
+      if(knapp_yrkessjåfør == 0){
+        if(lærefag == `logistikk`){
+          lærefag = `logistikk og yrkessjåfør`
+        } else if(lærefag == ""){
+          lærefag = `yrkessjåfør`
+        }
+        document.getElementById("Yrkessjåfør_knapp").classList.add("active")
+        knapp_yrkessjåfør = 1
+      } else if(knapp_yrkessjåfør == 1){
+        if(lærefag == `logistikk og yrkessjåfør`){
+          lærefag = `logistikk`
+        } else if(lærefag == `yrkessjåfør`){
+          lærefag = ""
+        }
+        document.getElementById("Yrkessjåfør_knapp").classList.remove("active")
+        knapp_yrkessjåfør = 0
+      }
+    }
+    console.log(lærefag)
+    }
+    </script>
+</html>
